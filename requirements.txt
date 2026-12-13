@@ -1,0 +1,8 @@
+helium
+selenium
+PyYAML
+lark
+fastapi
+uvicorn[standard]
+sqlalchemy
+httpx

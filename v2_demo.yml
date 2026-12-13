@@ -1,0 +1,102 @@
+URL: "https://my.redmine.jp/demo/"
+
+Functions:
+  - name: "login"
+    main:
+      - click: ログイン
+      - fill:
+          ログインID: manager
+          パスワード: manager
+      - click: ログイン
+
+  - name: "bug_triage"
+    main:
+      - select:
+          Tracker: バグ
+      - wait: 1
+      - fill:
+          Subject: "[障害-${case_index}-${timestamp}] 画面表示確認"
+          Description: "ケースID: ${case_id}"
+      - select:
+          Priority: 急いで
+
+  - name: "feature_triage"
+    main:
+      - select:
+          Tracker: 機能
+      - wait: 1
+      - fill:
+          Subject: "[要望-${case_index}-${timestamp}] 機能追加確認"
+          Description: "ケースID: ${case_id}"
+      - select:
+          Priority: 通常
+
+  - name: "follow_up"
+    main:
+      - click: Edit
+      - wait: 1
+      - select:
+          "% Done": "10 %"
+      - click: Submit
+
+Patterns:
+  - name: "ticket_flow"
+    pattern: "(bug_triage|feature_triage)"
+
+  - name: "optional_follow_up"
+    pattern: "follow_up{0,1}"
+
+Main:
+  - call: login
+  - click: Projects
+  - click: デモ用プロジェクト
+  - label: issue_triage_loop
+    loop:
+      - click: Issues
+      - click: New issue
+      - wait: Create
+      - call:
+          pattern: ticket_flow
+          label: flow
+      - select:
+          Status: ["新規", "進行中"]
+          label: status
+      - click: Create
+      - wait: 2
+      - save:
+          var: issue_id
+          from: url
+          regex: "/issues/(\\d+)"
+      - checkpoint: after_create
+      - call:
+          pattern: optional_follow_up
+          label: followup
+      - checkpoint: after_followup
+
+Expectations:
+  - at: after_create
+    url: "/issues/${issue_id}"
+    text: "created."
+    not_text: "error"
+
+  - at: after_create
+    when:
+      flow: bug_triage
+      status: 進行中
+    fields:
+      Status: "進行中"
+      Priority: "急いで"
+
+  - at: after_create
+    when:
+      flow: feature_triage
+      status: ["新規", "進行中"]
+    fields:
+      Priority: "通常"
+
+  - at: after_followup
+    when:
+      followup: follow_up
+    text: "Successful update."
+    fields:
+      "% Done": ["10%", "10 %"]

@@ -1,0 +1,131 @@
+Functions:
+  - name: "login"
+    main:
+      - A: click
+        O: ログイン
+      - A: input
+        O: ログインID
+        VAL: manager
+      - A: input
+        O: パスワード
+        VAL: manager
+      - A: click
+        O: ログイン
+
+  - name: "go_demo_project"
+    main:
+      - A: click
+        O: Projects
+      - A: click
+        O: デモ用プロジェクト
+
+  - name: "check_activity"
+    main:
+      - A: click
+        O: Activity
+      - A: wait
+        SEC: 1
+
+  - name: "bug_triage"
+    main:
+      - A: select
+        O: Tracker
+        VAL: バグ
+      - A: wait
+        SEC: 1
+      - A: input
+        O: Subject
+        VAL: "[障害] 画面表示崩れの調査"
+      - A: input
+        O: Description
+        VAL: "再現手順を確認し、原因調査と修正をお願いします。"
+      - A: select
+        O: Priority
+        VAL: 急いで
+      - A: select
+        O: Assignee
+        VAL: Demo Developer
+
+  - name: "feature_triage"
+    main:
+      - A: select
+        O: Tracker
+        VAL: 機能
+      - A: wait
+        SEC: 1
+      - A: input
+        O: Subject
+        VAL: "[要望] CSVエクスポート機能追加"
+      - A: input
+        O: Description
+        VAL: "次期リリースに向けた要件整理をお願いします。"
+      - A: select
+        O: Priority
+        VAL: 通常
+      - A: select
+        O: Assignee
+        VAL: Demo Manager
+
+  - name: "add_review_note"
+    main:
+      - A: click
+        O: Edit
+      - A: wait
+        SEC: 1
+      - A: select
+        O: "% Done"
+        VAL: "10 %"
+      - A: select
+        O: Priority
+        VAL: 今すぐ
+      - A: click
+        O: Submit
+      - A: wait
+        SEC: 1
+      - assert:
+          text: "Successful update."
+          fields:
+            Priority: "今すぐ"
+            "% Done": ["10%", "10 %"]
+
+Patterns:
+  - name: "ticket_type_pattern"
+    pattern: "(bug_triage|feature_triage)"
+
+  - name: "optional_followup_note"
+    pattern: "add_review_note{0,1}"
+
+Main:
+  - A: call
+    FUNC: login
+  - A: call
+    FUNC: go_demo_project
+  - A: call
+    FUNC: check_activity
+  - loop:
+      - A: click
+        O: Issues
+      - A: click
+        O: New issue
+      - A: wait
+        O: Create
+      - A: call
+        P: ticket_type_pattern
+      - A: select
+        O: Status
+        VAL: ["新規", "進行中"]
+      - A: click
+        O: Create
+      - A: wait
+        SEC: 2
+      - assert:
+          url: "/issues/"
+          text:
+            - "created."
+          not_text: "error"
+          fields:
+            Status: ["新規", "進行中"]
+      - A: call
+        P: optional_followup_note
+      - A: wait
+        SEC: 1
