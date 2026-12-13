@@ -177,7 +177,7 @@ export function ScenarioView({
     functionsList.find((fn) => fn.name === activeFunctionName) ?? null;
 
   return (
-    <div>
+    <div className="scenario-view">
       <div className="page-header">
         <div>
           <h1 className="page-title">{detail.name}</h1>
@@ -273,7 +273,7 @@ export function ScenarioView({
 
       {/* ケース実行 */}
       {activeTab === Tab.TAB_EXECUTION && (
-        <div>
+        <div className="scenario-tab-panel scenario-tab-execution">
           <>
             <div className="card filter-bar">
               <div
@@ -489,7 +489,7 @@ export function ScenarioView({
       )}
 
       {activeTab === Tab.TAB_STRUCTURE && (
-        <div>
+        <div className="scenario-tab-panel scenario-tab-structure">
           <>
             <div className="diff-area">
               <div className="diff-area-header">
@@ -554,7 +554,7 @@ export function ScenarioView({
       )}
 
       {activeTab === Tab.TAB_DEFINITION && (
-        <div>
+        <div className="scenario-tab-panel scenario-tab-definition">
           <>
             <div
               style={{
